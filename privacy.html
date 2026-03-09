@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - Retro Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --green: #00ff41; --yellow: #ffcc00; --bg: #0a0a1a; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--green);
+      font-family: 'VT323', monospace; font-size: 18px; line-height: 1.6;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 3px);
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      background: rgba(0,0,0,0.7); border-bottom: 2px solid var(--green);
+      padding: 14px 0; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px);
+    }
+    nav .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-family: 'Press Start 2P', cursive; font-size: 12px; text-shadow: 0 0 20px var(--green); }
+    .logo a { color: var(--green); text-decoration: none; }
+    .back-link {
+      color: var(--green); text-decoration: none; font-family: 'Press Start 2P', cursive;
+      font-size: 9px; padding: 8px 14px; border: 1px solid transparent; transition: all 0.2s;
+    }
+    .back-link:hover { border-color: var(--green); background: rgba(0,255,65,0.1); }
+    .content { padding: 60px 0 80px; }
+    h1 {
+      font-family: 'Press Start 2P', cursive; font-size: 16px; color: var(--yellow);
+      margin-bottom: 20px; text-shadow: 0 0 10px rgba(255,204,0,0.3);
+    }
+    h2 {
+      font-family: 'Press Start 2P', cursive; font-size: 10px; color: var(--green);
+      margin: 32px 0 14px;
+    }
+    p, li { color: #88ff88; font-size: 17px; margin-bottom: 8px; }
+    ul { padding-left: 24px; margin-bottom: 14px; }
+    li { margin-bottom: 5px; }
+    .date { color: rgba(0,255,65,0.4); font-size: 14px; margin-bottom: 24px; }
+    strong { color: var(--green); }
+    .contact-box {
+      margin-top: 24px; padding: 16px 20px; border: 1px solid rgba(0,255,65,0.15);
+      background: rgba(0,255,65,0.03); display: inline-block;
+    }
+    .contact-box a { color: var(--green); text-decoration: none; font-size: 18px; }
+    footer {
+      border-top: 2px solid var(--green); padding: 24px 0; text-align: center;
+    }
+    footer p { font-family: 'Press Start 2P', cursive; font-size: 8px; color: rgba(0,255,65,0.4); }
+    footer a { color: var(--green); text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <span class="logo"><a href="index.html">RETRO ARCADE</a></span>
+    <a href="index.html" class="back-link">&lt; BACK</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="content">
+    <h1>PRIVACY POLICY</h1>
+    <p class="date">Last updated: March 9, 2025</p>
+
+    <p>Retro Arcade - Classic Games ("we", "our", "the app") respects your privacy. This policy explains what data we collect, why, and how we protect it.</p>
+
+    <h2>1. DATA WE COLLECT</h2>
+    <p>We collect minimal data to provide and improve the app experience:</p>
+    <ul>
+      <li><strong>Anonymous User ID:</strong> Generated automatically via Firebase Authentication. No email, name, or password is required.</li>
+      <li><strong>Game Data:</strong> High scores, games played, play time, and user preferences (control type, sound settings). Stored in Firebase Firestore.</li>
+      <li><strong>Analytics Data:</strong> App usage events (game starts, game overs, settings changes) via Firebase Analytics. This data is anonymous and aggregated.</li>
+      <li><strong>Crash Reports:</strong> Automatic crash logs via Firebase Crashlytics to help us fix bugs. No personal information is included.</li>
+      <li><strong>Device Info:</strong> Platform (iOS/Android), app version, and locale for compatibility purposes.</li>
+    </ul>
+
+    <h2>2. ADVERTISING</h2>
+    <p>The free version of the app displays ads provided by Google AdMob. AdMob may use device identifiers and usage data to serve relevant ads. You can opt out of personalized ads in your device settings.</p>
+    <p>Premium users do not see any ads.</p>
+
+    <h2>3. IN-APP PURCHASES</h2>
+    <p>The app offers a one-time premium purchase processed entirely through the Apple App Store or Google Play Store. We do not collect or store any payment information.</p>
+
+    <h2>4. DATA SHARING</h2>
+    <p>We do not sell, trade, or share your personal data with third parties. Data is only shared with:</p>
+    <ul>
+      <li><strong>Firebase (Google):</strong> For authentication, data storage, analytics, and crash reporting.</li>
+      <li><strong>Google AdMob:</strong> For displaying advertisements (free version only).</li>
+    </ul>
+
+    <h2>5. DATA RETENTION</h2>
+    <p>Your game data is stored as long as you use the app. If you delete the app, your anonymous account and associated data may be automatically deleted after a period of inactivity.</p>
+
+    <h2>6. CHILDREN'S PRIVACY</h2>
+    <p>The app is suitable for all ages. We do not knowingly collect personal information from children under 13. Since we use anonymous authentication, no personal details are required to use the app.</p>
+
+    <h2>7. YOUR RIGHTS</h2>
+    <p>You can:</p>
+    <ul>
+      <li>Delete your account and data by contacting us</li>
+      <li>Opt out of personalized ads in device settings</li>
+      <li>Request a copy of your data</li>
+    </ul>
+
+    <h2>8. SECURITY</h2>
+    <p>We use Firebase's built-in security features, including Firestore security rules and encrypted connections, to protect your data.</p>
+
+    <h2>9. CHANGES</h2>
+    <p>We may update this policy from time to time. Changes will be posted on this page with an updated date.</p>
+
+    <h2>10. CONTACT</h2>
+    <p>If you have any questions about this privacy policy, contact us at:</p>
+    <div class="contact-box">
+      <a href="mailto:retroarcade.app@gmail.com">retroarcade.app@gmail.com</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2025 RETRO ARCADE</p>
+  <div>
+    <a href="privacy.html">PRIVACY</a>
+    <a href="terms.html">TERMS</a>
+    <a href="index.html">HOME</a>
+  </div>
+</footer>
+
+</body>
+</html>

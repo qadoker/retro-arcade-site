@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retro Arcade - Classic Games</title>
+  <meta name="description" content="9+ classic Nokia-style retro games: Snake, Tetris, Pac-Man, Space Impact, Bounce and more. Download now!">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --green: #00ff41;
+      --green-dim: rgba(0, 255, 65, 0.15);
+      --green-glow: rgba(0, 255, 65, 0.4);
+      --yellow: #ffcc00;
+      --bg: #0a0a1a;
+      --bg-light: #0f0f24;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--green);
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Scanlines */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.12) 0px,
+        rgba(0,0,0,0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* CRT vignette */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%);
+      pointer-events: none;
+      z-index: 998;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: rgba(0, 0, 0, 0.7);
+      border-bottom: 2px solid var(--green);
+      padding: 14px 0;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    nav .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 12px;
+      text-shadow: 0 0 20px var(--green), 0 0 40px var(--green-glow);
+    }
+
+    .nav-links { display: flex; gap: 4px; }
+
+    .nav-links a {
+      color: var(--green);
+      text-decoration: none;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 9px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover {
+      border-color: var(--green);
+      background: var(--green-dim);
+      text-shadow: 0 0 8px var(--green);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 140px 0 80px;
+      position: relative;
+    }
+
+    .hero-phone {
+      width: 200px;
+      height: 340px;
+      background: linear-gradient(145deg, #2a2a3a, #1a1a28);
+      border-radius: 24px;
+      margin: 0 auto 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+      border: 2px solid rgba(255,255,255,0.06);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .phone-screen {
+      width: 140px;
+      height: 120px;
+      background: #9bbc0f;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+      animation: screenGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes screenGlow {
+      0%, 100% { box-shadow: inset 0 2px 8px rgba(0,0,0,0.3), 0 0 15px rgba(155, 188, 15, 0.3); }
+      50% { box-shadow: inset 0 2px 8px rgba(0,0,0,0.3), 0 0 25px rgba(155, 188, 15, 0.5); }
+    }
+
+    .phone-dpad {
+      width: 60px;
+      height: 60px;
+      position: relative;
+      margin-top: 12px;
+    }
+
+    .phone-dpad::before, .phone-dpad::after {
+      content: '';
+      position: absolute;
+      background: #333;
+      border-radius: 3px;
+    }
+
+    .phone-dpad::before {
+      width: 100%;
+      height: 33%;
+      top: 33%;
+      left: 0;
+    }
+
+    .phone-dpad::after {
+      width: 33%;
+      height: 100%;
+      left: 33%;
+      top: 0;
+    }
+
+    .phone-dots {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .phone-dots span {
+      width: 8px;
+      height: 8px;
+      background: #333;
+      border-radius: 50%;
+    }
+
+    .hero h1 {
+      font-family: 'Press Start 2P', cursive;
+      font-size: clamp(22px, 5vw, 38px);
+      text-shadow: 0 0 30px var(--green), 0 0 60px var(--green-glow);
+      margin-bottom: 16px;
+      animation: flicker 5s infinite;
+    }
+
+    .hero .tagline {
+      font-size: 26px;
+      color: #66ff88;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    .hero .sub {
+      font-size: 18px;
+      color: rgba(0, 255, 65, 0.5);
+    }
+
+    @keyframes flicker {
+      0%, 94%, 100% { opacity: 1; }
+      95% { opacity: 0.85; }
+      96% { opacity: 1; }
+      97% { opacity: 0.75; }
+    }
+
+    /* ── GAMES ── */
+    .section-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 32px;
+      color: var(--yellow);
+      text-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
+    }
+
+    .games { padding: 60px 0; }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .game-card {
+      background: var(--green-dim);
+      border: 1px solid rgba(0, 255, 65, 0.12);
+      padding: 24px 12px;
+      text-align: center;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 60%, rgba(0, 255, 65, 0.05) 100%);
+    }
+
+    .game-card:hover {
+      border-color: var(--green);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 255, 65, 0.15);
+    }
+
+    .game-card .icon { font-size: 40px; margin-bottom: 10px; position: relative; }
+    .game-card .name {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 8px;
+      color: var(--green);
+      position: relative;
+    }
+
+    .game-card .badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 6px;
+      background: var(--yellow);
+      color: #000;
+      padding: 3px 6px;
+      border-radius: 2px;
+    }
+
+    /* ── FEATURES ── */
+    .features {
+      padding: 60px 0;
+      border-top: 1px solid rgba(0, 255, 65, 0.1);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      padding: 24px;
+      border: 1px solid rgba(0, 255, 65, 0.1);
+      background: rgba(0, 255, 65, 0.02);
+    }
+
+    .feature-card .icon { font-size: 28px; margin-bottom: 10px; }
+    .feature-card .label {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 9px;
+      color: var(--yellow);
+      margin-bottom: 8px;
+    }
+    .feature-card p { color: #66ff88; font-size: 17px; }
+
+    /* ── SCREENSHOTS ── */
+    .screenshots {
+      padding: 60px 0;
+      text-align: center;
+      border-top: 1px solid rgba(0, 255, 65, 0.1);
+    }
+
+    .screen-scroll {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding: 20px 0;
+      scroll-snap-type: x mandatory;
+    }
+
+    .screen-mock {
+      flex: 0 0 160px;
+      height: 280px;
+      background: linear-gradient(145deg, #1a1a28, #0f0f1a);
+      border: 1px solid rgba(0, 255, 65, 0.15);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      gap: 12px;
+    }
+
+    .screen-mock .s-icon { font-size: 48px; }
+    .screen-mock .s-name {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 7px;
+      color: var(--green);
+      opacity: 0.7;
+    }
+
+    /* ── DOWNLOAD ── */
+    .download {
+      padding: 80px 0;
+      text-align: center;
+      border-top: 1px solid rgba(0, 255, 65, 0.1);
+    }
+
+    .download p {
+      color: #66ff88;
+      font-size: 20px;
+      margin-bottom: 30px;
+    }
+
+    .store-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .store-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      border: 2px solid var(--green);
+      color: var(--green);
+      text-decoration: none;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 10px;
+      transition: all 0.3s;
+    }
+
+    .store-btn:hover {
+      background: var(--green);
+      color: var(--bg);
+      box-shadow: 0 0 40px var(--green-glow);
+    }
+
+    .store-btn .btn-icon { font-size: 20px; }
+
+    /* ── SEPARATOR ── */
+    .sep {
+      text-align: center;
+      padding: 30px 0;
+      color: rgba(0, 255, 65, 0.2);
+      font-family: 'Press Start 2P', cursive;
+      font-size: 8px;
+      letter-spacing: 10px;
+    }
+
+    /* ── LEGAL ── */
+    .legal {
+      padding: 60px 0;
+      border-top: 1px solid rgba(0, 255, 65, 0.1);
+    }
+
+    .legal h2 {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 13px;
+      color: var(--yellow);
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px rgba(255, 204, 0, 0.3);
+    }
+
+    .legal h3 {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 10px;
+      color: var(--green);
+      margin: 28px 0 12px;
+    }
+
+    .legal p, .legal li {
+      color: #88ff88;
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .legal ul { padding-left: 24px; margin-bottom: 14px; }
+    .legal li { margin-bottom: 5px; }
+
+    .legal .date {
+      color: rgba(0, 255, 65, 0.4);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .legal .contact-box {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border: 1px solid rgba(0, 255, 65, 0.15);
+      background: rgba(0, 255, 65, 0.03);
+      display: inline-block;
+    }
+
+    .legal .contact-box a {
+      color: var(--green);
+      text-decoration: none;
+      font-size: 18px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 2px solid var(--green);
+      padding: 24px 0;
+      text-align: center;
+    }
+
+    footer p {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 8px;
+      color: rgba(0, 255, 65, 0.4);
+    }
+
+    footer a { color: var(--green); text-decoration: none; }
+    footer a:hover { text-shadow: 0 0 8px var(--green); }
+
+    footer .links { margin-top: 10px; }
+    footer .links a { margin: 0 10px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .game-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .game-card { padding: 16px 8px; }
+      .game-card .icon { font-size: 28px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .nav-links a { font-size: 7px; padding: 6px 10px; }
+      .logo { font-size: 10px; }
+      .hero-phone { width: 160px; height: 280px; }
+      .phone-screen { width: 110px; height: 96px; font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <span class="logo">RETRO ARCADE</span>
+    <div class="nav-links">
+      <a href="#games">GAMES</a>
+      <a href="#features">FEATURES</a>
+      <a href="#download">DOWNLOAD</a>
+      <a href="privacy.html">PRIVACY</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-phone">
+      <div class="phone-screen">🕹️</div>
+      <div class="phone-dpad"></div>
+      <div class="phone-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <h1>RETRO ARCADE</h1>
+    <p class="tagline">Classic Games Collection</p>
+    <p class="sub">9 Nokia-style games in your pocket</p>
+  </section>
+
+  <!-- GAMES -->
+  <section class="games" id="games">
+    <h2 class="section-title">&#9654; SELECT GAME</h2>
+    <div class="game-grid">
+      <div class="game-card">
+        <div class="icon">&#128013;</div>
+        <div class="name">SNAKE</div>
+      </div>
+      <div class="game-card">
+        <div class="icon">&#129513;</div>
+        <div class="name">TETRIS</div>
+      </div>
+      <div class="game-card">
+        <div class="icon">&#128123;</div>
+        <div class="name">PAC-MAN</div>
+      </div>
+      <div class="game-card">
+        <div class="icon">&#128640;</div>
+        <div class="name">SPACE IMPACT</div>
+      </div>
+      <div class="game-card">
+        <div class="icon">&#9917;</div>
+        <div class="name">BOUNCE</div>
+      </div>
+      <div class="game-card">
+        <div class="icon">&#129521;</div>
+        <div class="name">BRICK BREAKER</div>
+      </div>
+      <div class="game-card">
+        <div class="icon">&#128663;</div>
+        <div class="name">RACING</div>
+      </div>
+      <div class="game-card">
+        <div class="icon">&#129504;</div>
+        <div class="name">MEMORY</div>
+      </div>
+      <div class="game-card">
+        <div class="icon">&#127955;</div>
+        <div class="name">RACKET</div>
+        <span class="badge">NEW</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <h2 class="section-title">&#9881; FEATURES</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">&#128241;</div>
+        <div class="label">NOKIA 3310 STYLE</div>
+        <p>Authentic 84x48 pixel grid with retro green screen feel</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">&#127918;</div>
+        <div class="label">9+ CLASSIC GAMES</div>
+        <p>All your childhood favorites reimagined for mobile</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">&#127942;</div>
+        <div class="label">LEADERBOARDS</div>
+        <p>Compete with players worldwide for the highest score</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">&#11088;</div>
+        <div class="label">PREMIUM</div>
+        <p>One-time purchase. No subscriptions. All games, no ads</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section class="download" id="download">
+    <h2 class="section-title">&#9660; DOWNLOAD NOW</h2>
+    <p>Free to play. Available on iOS and Android.</p>
+    <div class="store-buttons">
+      <a href="#" class="store-btn">
+        <span class="btn-icon">&#63743;</span> APP STORE
+      </a>
+      <a href="#" class="store-btn">
+        <span class="btn-icon">&#9654;</span> GOOGLE PLAY
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<div class="sep">. . . . . . . . . . . .</div>
+
+<footer>
+  <p>&copy; 2025 RETRO ARCADE</p>
+  <div class="links">
+    <a href="privacy.html">PRIVACY POLICY</a>
+    <a href="terms.html">TERMS OF USE</a>
+  </div>
+</footer>
+
+</body>
+</html>
